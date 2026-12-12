@@ -1,0 +1,4 @@
+// Override only in your ignored Secrets.xcconfig.
+PHONE_BUNDLE_ID = dev.branchpocket.ios
+SHARED_GROUP = group.$(PHONE_BUNDLE_ID)
+#include? "Secrets.xcconfig"

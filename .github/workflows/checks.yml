@@ -1,0 +1,41 @@
+name: Checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  apple:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Service tests
+        run: /usr/bin/python3 -B -m unittest discover -s server/tests -v
+      - name: Build and exercise the packaged Mac service
+        run: |
+          ./scripts/build-mac.sh
+          /usr/bin/python3 -B scripts/check-package.py
+      - name: iOS simulator tests
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for runtime,items in json.load(sys.stdin)["devices"].items() if ".iOS-" in runtime for d in items if d["name"].startswith("iPhone")))')
+          xcodebuild -project BranchPocket.xcodeproj -scheme BranchPocket \
+            -destination "platform=iOS Simulator,id=$device" \
+            -only-testing:BranchPocketTests CODE_SIGNING_ALLOWED=NO test
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build, test and lint
+        working-directory: android
+        run: ./gradlew testDebugUnitTest assembleDebug lintDebug

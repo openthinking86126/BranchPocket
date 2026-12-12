@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BranchPocket</string>
+    <string name="widget_attention_name">需要处理</string>
+    <string name="widget_attention_desc">显示有未提交或未推送改动的仓库</string>
+    <string name="widget_favorites_name">常用仓库</string>
+    <string name="widget_favorites_desc">快速查看常用仓库的当前状态</string>
+</resources>
